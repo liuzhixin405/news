@@ -91,13 +91,15 @@ function buildConfig(env) {
         { source: 'MarketWatch',url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
         { source: 'FT',       url: 'https://www.ft.com/rss/home' },
       ]},
-      { id: 'ai', name: '人工智能', sixty: [], rss: [
-        { source: 'MIT Tech Review', url: 'https://www.technologyreview.com/feed/' },
-        { source: 'VentureBeat',     url: 'https://feeds.feedburner.com/venturebeat/SZYF' },
-        { source: 'Ars Technica',    url: 'https://feeds.arstechnica.com/arstechnica/index' },
-        { source: 'Wired',           url: 'https://www.wired.com/feed/rss' },
-        { source: 'Google AI',      url: 'https://blog.google/technology/ai/rss/' },
-        { source: '量子位',          url: 'https://www.qbitai.com/feed' },
+      // AI 分类：以国内中文 AI 媒体为主（每个源均已 curl 验证可出条目；RSSHub 的 36氪/掘金/机器之心 路由实测 403，故不采用）
+      { id: 'ai', name: 'AI', sixty: [], rss: [
+        { source: '量子位',    url: 'https://www.qbitai.com/feed' },
+        { source: '新智元',    url: 'https://aiera.com.cn/feed/' },
+        { source: '智东西',    url: 'https://www.zhidx.com/rss' },
+        { source: '雷峰网',    url: 'https://www.leiphone.com/feed' },
+        { source: '雷科技',    url: 'https://www.leikeji.com/rss' },
+        { source: '极客公园',  url: 'https://www.geekpark.net/rss' },
+        { source: 'InfoQ中文', url: 'https://www.infoq.cn/feed' },
       ]},
       { id: 'gaming', name: '游戏', sixty: [], rss: [
         { source: 'IGN',       url: 'https://www.ign.com/rss/articles/feed' },
