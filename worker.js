@@ -4,8 +4,11 @@
  * 路由：
  *   GET /api/health           健康检查
  *   GET /api/categories       分类列表
- *   GET /api/news?cat=dev     某分类聚合结果
+ *   GET /api/news?cat=dev     某分类聚合结果（item.layout 为 image|text；无图时不返回 img）
  *   GET /api/article?url=...  正文提取（内置轻量抽取，无需 jsdom）
+ *
+ * /api/news 每项字段：title, link, desc, content, source, date, publishedAt,
+ * hot(0-100 排序分), layout, img(仅当有图时)。
  *
  * 可选环境变量（Workers 设置 → 变量）：
  *   RSSHUB_BASE   自托管 RSSHub 地址，默认公共实例 https://rsshub.app
@@ -97,15 +100,91 @@ function buildConfig(env) {
 }
 
 /* ---------- 工具 ---------- */
-const stripCDATA = (s) => (s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+const stripCDATA = (s) => (typeof s === 'string' ? s : '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
 const stripTags = (s) => stripCDATA(s).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
-const sanitize = (h) => (h || '')
+const sanitize = (h) => (typeof h === 'string' ? h : '')
   .replace(/<script[\s\S]*?<\/script>/gi, '')
   .replace(/<style[\s\S]*?<\/style>/gi, '')
   .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
   .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
   .replace(/\son\w+\s*=\s*'[^']*'/gi, '');
-const toTs = (d) => { if (!d) return 0; const t = new Date(String(d).replace(' ', 'T')).getTime(); return isNaN(t) ? 0 : t; };
+const toTs = (d) => {
+  if (!d) return 0;
+  const s = String(d).trim();
+  if (/^\d{10}$/.test(s)) return Number(s) * 1000;   // 秒级时间戳
+  if (/^\d{13}$/.test(s)) return Number(s);           // 毫秒级时间戳
+  const iso = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(s) ? s.replace(/\s+/, 'T') : s;
+  let t = new Date(iso).getTime();
+  if (isNaN(t)) t = new Date(s).getTime();
+  return isNaN(t) ? 0 : t;
+};
+const HOUR_MS = 3600000;
+const IMG_EXT = /\.(?:jpe?g|png|gif|webp|avif|svg)(?:[?#]|$)/i;
+
+function normalizeImageUrl(u) {
+  if (typeof u !== 'string' || !u) return '';
+  if (u.startsWith('//')) return 'https:' + u;
+  return /^https?:\/\//i.test(u) ? u : '';
+}
+
+function extractImage(block, full) {
+  const candidates = [];
+  const re = /<(media:content|media:thumbnail|enclosure)\b([^>]*)>/gi;
+  let m;
+  while ((m = re.exec(block)) !== null) {
+    const kind = m[1].toLowerCase();
+    const attrs = m[2] || '';
+    const url = /\b(?:url|href)=["']([^"']+)["']/i.exec(attrs) || /\b(?:url|href)=([^\s>]+)/i.exec(attrs);
+    if (!url) continue;
+    const type = /\btype=["']([^"']+)["']/i.exec(attrs);
+    candidates.push({
+      url: url[1],
+      type: kind === 'media:thumbnail' ? 'image/*' : (type ? type[1] : ''),
+    });
+  }
+  const itunes = /<itunes:image[^>]*\bhref=["']([^"']+)["']/i.exec(block);
+  if (itunes) candidates.push({ url: itunes[1], type: 'image/*' });
+  const img = /<img[^>]*\bsrc=["']([^"']+)["']/i.exec(full || block);
+  if (img) candidates.push({ url: img[1], type: 'image/*' });
+  const channel = /<image>[\s\S]*?<url>([\s\S]*?)<\/url>/i.exec(block);
+  if (channel) candidates.push({ url: channel[1].trim(), type: 'image/*' });
+
+  for (const c of candidates) {
+    const type = (c.type || '').toLowerCase();
+    if (type && !type.startsWith('image/')) continue; // 跳过音频/视频 enclosure
+    const url = normalizeImageUrl(c.url);
+    if (!url) continue;
+    if (type.startsWith('image/') || IMG_EXT.test(url.split(/[?#]/)[0])) return url;
+  }
+  return '';
+}
+
+// RSS 没有真实热度值，用“新鲜度”代替：2 小时内约 50，24 小时衰减一半。
+function recencyScore(ts) {
+  if (!ts) return 0;
+  const ageH = Math.max(0, Date.now() - ts) / HOUR_MS;
+  return Math.round(50 * Math.pow(0.5, ageH / 24));
+}
+
+// 60s 热榜按批次最大值做对数归一化，映射到 50-100，天然排在 RSS(0-50) 之上。
+function heatScore(value, max) {
+  if (!value || !max) return 0;
+  return Math.round(50 + 50 * Math.log10(1 + Math.max(0, value)) / Math.log10(1 + max));
+}
+
+// 排序后把原始分线性映射到 0-100，让列表第一名始终是 100，前端可直接当热度条用。
+function normalizeHot(items) {
+  if (!items.length) return;
+  let min = Infinity; let max = -Infinity;
+  for (const it of items) {
+    if (it.hot < min) min = it.hot;
+    if (it.hot > max) max = it.hot;
+  }
+  const range = max - min;
+  for (const it of items) {
+    it.hot = range > 0 ? Math.round(((it.hot - min) / range) * 100) : (max > 0 ? 100 : 0);
+  }
+}
 
 function tag(block, name) {
   const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i').exec(block);
@@ -131,15 +210,20 @@ function parseRss(xml, source) {
     if (!link) { const m = /<link[^>]+href=["']([^"']+)["']/i.exec(b); if (m) link = m[1]; }
     const full = tag(b, 'content:encoded') || tag(b, 'content') || tag(b, 'description') || tag(b, 'summary');
     const date = stripTags(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
-    let img = '';
-    const mm = /<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+)["']/i.exec(b) || /<img[^>]+src=["']([^"']+)["']/i.exec(full);
-    if (mm) img = mm[1];
-    return {
+    const ts = toTs(date);
+    const img = extractImage(b, full);
+    const item = {
       title, link,
       desc: stripTags(full).slice(0, 120),
       content: sanitize(stripCDATA(full)),
-      source, img, hot: toTs(date) / 1e7, date,
+      source,
+      date,
+      publishedAt: ts ? new Date(ts).toISOString() : '',
+      hot: recencyScore(ts),
+      layout: img ? 'image' : 'text',
     };
+    if (img) item.img = img;
+    return item;
   }).filter((i) => i.title && i.link);
 }
 
@@ -158,14 +242,35 @@ async function fetchSixty(platform, cfg) {
     const src = PLATFORM[platform] || platform;
     const data = j && j.data;
     if (platform === '60s' && data && Array.isArray(data.news)) {
-      return data.news.map((t) => ({ title: stripTags(t), link: data.link || '', desc: '', content: '', source: src, hot: 0, img: '' }));
+      return data.news.map((t) => ({
+        title: stripTags(t),
+        link: '',
+        desc: '',
+        content: '',
+        source: src,
+        publishedAt: '',
+        hot: 0,
+        layout: 'text',
+      })).filter((i) => i.title);
     }
     if (!Array.isArray(data)) return [];
-    return data.map((it) => ({
-      title: stripTags(it.title), link: it.link || it.url || '',
-      desc: stripTags(it.detail || it.desc || ''), content: '',
-      source: src, hot: parseHot(it), img: it.cover || it.pic || '',
-    })).filter((i) => i.title);
+    const raw = data.map((it) => {
+      const img = normalizeImageUrl(it.cover || it.pic || '');
+      const item = {
+        title: stripTags(it.title),
+        link: it.link || it.url || '',
+        desc: stripTags(it.detail || it.desc || ''),
+        content: '',
+        source: src,
+        publishedAt: '',
+        hot: parseHot(it),
+        layout: img ? 'image' : 'text',
+      };
+      if (img) item.img = img;
+      return item;
+    }).filter((i) => i.title);
+    const max = raw.reduce((m, i) => Math.max(m, i.hot || 0), 0);
+    return raw.map((i) => ({ ...i, hot: heatScore(i.hot, max) }));
   } catch (e) { return []; }
 }
 async function fetchFeed(feed) {
@@ -181,11 +286,21 @@ async function aggregate(cat, cfg, limit = 0) {
   const seenTitle = new Set(); const seenLink = new Set(); const items = [];
   for (const arr of results) for (const it of arr) {
     const tk = it.title.replace(/[\s\p{P}]/gu, '').toLowerCase();
-    const lk = it.link.replace(/[?#].*$/, '').toLowerCase();
-    if (!tk || seenTitle.has(tk) || seenLink.has(lk)) continue;
-    seenTitle.add(tk); seenLink.add(lk); items.push(it);
+    if (!tk || seenTitle.has(tk)) continue;
+    let dup = false;
+    if (it.link) {
+      const lk = it.link.replace(/[?#].*$/, '').toLowerCase();
+      if (lk && seenLink.has(lk)) dup = true;
+      else if (lk) seenLink.add(lk);
+    }
+    if (dup) continue;
+    seenTitle.add(tk); items.push(it);
   }
-  items.sort((a, b) => b.hot - a.hot);
+  items.sort((a, b) =>
+    (b.hot - a.hot) ||
+    (b.publishedAt || '').localeCompare(a.publishedAt || '') ||
+    a.title.localeCompare(b.title));
+  normalizeHot(items);
   return limit > 0 ? items.slice(0, limit) : items;
 }
 
@@ -193,7 +308,9 @@ async function aggregate(cat, cfg, limit = 0) {
 async function extractArticle(url) {
   const html = await fetchText(url, 15000);
   const titleM = /<title[^>]*>([^<]+)<\/title>/i.exec(html);
-  const ogImg = /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i.exec(html);
+  const ogImg =
+    /<meta[^>]+(?:property|name)=["']og:image["'][^>]*content=["']([^"']+)["']/i.exec(html) ||
+    /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:image["']/i.exec(html);
   let body = '';
   const artM = /<article[\s\S]*?<\/article>/i.exec(html);
   if (artM && stripTags(artM[0]).length > 120) body = artM[0];
@@ -203,7 +320,10 @@ async function extractArticle(url) {
   }
   body = sanitize(body).replace(/\s(class|style|id|data-[\w-]+)="[^"]*"/gi, '');
   if (stripTags(body).length < 80) throw new Error('too short');
-  return { title: titleM ? stripTags(titleM[1]) : '', content: body, image: ogImg ? ogImg[1] : '', url };
+  const image = ogImg ? normalizeImageUrl(ogImg[1]) : '';
+  const result = { title: titleM ? stripTags(titleM[1]) : '', content: body, layout: image ? 'image' : 'text', url };
+  if (image) result.image = image;
+  return result;
 }
 
 /* ---------- HTTP ---------- */
@@ -245,10 +365,17 @@ export default {
         const items = limit > 0 ? hit.data.items.slice(0, limit) : hit.data.items;
         return json({ ...hit.data, count: items.length, items }, cfg);
       }
-      const items = await aggregate(cat, cfg, limit);
-      const data = { cat: id, updated: new Date().toISOString(), sources: [...new Set(items.map((i) => i.source))], count: items.length, items };
-      if (items.length) memCache.set('news:' + id, { ts: Date.now(), data });
-      return json(data, cfg);
+      const full = await aggregate(cat, cfg, 0);
+      const data = {
+        cat: id,
+        updated: new Date().toISOString(),
+        sources: [...new Set(full.map((i) => i.source))],
+        count: full.length,
+        items: full,
+      };
+      if (full.length) memCache.set('news:' + id, { ts: Date.now(), data });
+      const items = limit > 0 ? full.slice(0, limit) : full;
+      return json({ ...data, count: items.length, items }, cfg);
     }
 
     if (path === '/api/article') {
