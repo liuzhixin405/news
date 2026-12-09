@@ -248,7 +248,7 @@ async function loadCategory(id, force){
   if(state.cache[id] && !force){ apply(state.cache[id]); return; }
   showStatus(`<div class="spinner"></div>正在加载「${nameOf(id)}」全网热点…`);
   try{
-    const data = await api(`/api/news?cat=${encodeURIComponent(id)}${force?"&force=1":""}`);
+    const data = await api(`/api/news?cat=${encodeURIComponent(id)}&limit=120${force?"&force=1":""}`);
     state.cache[id] = data;
     if(state.cat===id) apply(data);
   }catch(e){

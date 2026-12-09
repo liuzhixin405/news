@@ -42,25 +42,31 @@ function buildConfig(env) {
       { id: 'dev',  name: '码农',   sixty: [], rss: [
         { source: '掘金·前端', url: rh('/juejin/category/frontend') },
         { source: '掘金·后端', url: rh('/juejin/category/backend') },
-        { source: '少数派',    url: rh('/sspai/matrix') },
+        { source: '少数派',    url: 'https://sspai.com/feed' },
         { source: '博客园',    url: 'https://feed.cnblogs.com/blog/sitehome/rss' },
         { source: 'V2EX',      url: 'https://www.v2ex.com/feed/tab/hot.xml' },
         { source: '开源中国',  url: rh('/oschina/news') },
         { source: '阮一峰周刊',url: rh('/ruanyifeng/weekly') },
         { source: 'IT之家',   url: 'https://www.ithome.com/rss/' },
-        { source: 'InfoQ',    url: rh('/infoq/recommend') },
+        { source: 'InfoQ',    url: 'https://feed.infoq.com/' },
         { source: 'Solidot',  url: 'https://solidot.org/feed' },
+        { source: 'GitHub Blog', url: 'https://github.blog/feed/' },
+        { source: 'Smashing',  url: 'https://www.smashingmagazine.com/feed/' },
+        { source: 'HackerNoon',url: 'https://hackernoon.com/feed' },
+        { source: 'Cloudflare',url: 'https://blog.cloudflare.com/rss/' },
       ]},
       { id: 'tech', name: '科技IT', sixty: [], rss: [
         { source: '36氪',     url: rh('/36kr/hot-list') },
-        { source: '少数派',   url: rh('/sspai/matrix') },
+        { source: '少数派',   url: 'https://sspai.com/feed' },
         { source: 'IT之家',   url: 'https://www.ithome.com/rss/' },
         { source: '虎嗅',     url: rh('/huxiu/article') },
         { source: '极客公园', url: rh('/geekpark/breakingnews') },
-        { source: '爱范儿',   url: rh('/ifanr') },
+        { source: '爱范儿',   url: 'https://www.ifanr.com/feed' },
         { source: '钛媒体',   url: rh('/tmtpost') },
         { source: '品玩',     url: rh('/pingwest') },
         { source: 'Linux中国',url: 'https://linux.cn/rss.xml' },
+        { source: 'The Verge',url: 'https://www.theverge.com/rss/index.xml' },
+        { source: 'Engadget', url: 'https://www.engadget.com/rss.xml' },
       ]},
       { id: 'world', name: '国际',   sixty: [], rss: [
         { source: 'BBC',        url: 'https://feeds.bbci.co.uk/news/rss.xml' },
@@ -72,6 +78,9 @@ function buildConfig(env) {
         { source: 'Ars Technica',url: 'https://feeds.arstechnica.com/arstechnica/index' },
         { source: 'Wired',      url: 'https://www.wired.com/feed/rss' },
         { source: 'CNBC',       url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147' },
+        { source: 'NPR',        url: 'https://feeds.npr.org/1001/rss.xml' },
+        { source: 'BBC中文',    url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml' },
+        { source: 'NYT中文',    url: 'https://cn.nytimes.com/rss/' },
       ]},
       { id: 'finance', name: '财经',   sixty: [], rss: [
         { source: '华尔街见闻', url: rh('/wallstreetcn/news/global') },
@@ -79,21 +88,31 @@ function buildConfig(env) {
         { source: 'FT中文网', url: rh('/ft/chinese') },
         { source: 'Bloomberg', url: 'https://www.bloomberg.com/feed/markets' },
         { source: 'CNBC',     url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147' },
+        { source: 'MarketWatch',url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
+        { source: 'FT',       url: 'https://www.ft.com/rss/home' },
       ]},
       { id: 'ai', name: '人工智能', sixty: [], rss: [
         { source: 'MIT Tech Review', url: 'https://www.technologyreview.com/feed/' },
         { source: 'VentureBeat',     url: 'https://feeds.feedburner.com/venturebeat/SZYF' },
         { source: 'Ars Technica',    url: 'https://feeds.arstechnica.com/arstechnica/index' },
         { source: 'Wired',           url: 'https://www.wired.com/feed/rss' },
+        { source: 'Google AI',      url: 'https://blog.google/technology/ai/rss/' },
+        { source: '量子位',          url: 'https://www.qbitai.com/feed' },
       ]},
       { id: 'gaming', name: '游戏', sixty: [], rss: [
         { source: 'IGN',       url: 'https://www.ign.com/rss/articles/feed' },
         { source: 'Polygon',   url: 'https://www.polygon.com/rss/index.xml' },
         { source: 'Eurogamer', url: 'https://www.eurogamer.net/feed' },
+        { source: 'GameSpot',  url: 'https://www.gamespot.com/feeds/mashup/' },
+        { source: 'PC Gamer',  url: 'https://www.pcgamer.com/rss/' },
+        { source: 'RPS',       url: 'https://www.rockpapershotgun.com/feed' },
       ]},
       { id: 'science', name: '科学', sixty: [], rss: [
         { source: 'Nature',        url: 'https://feeds.nature.com/nature/rss/current' },
         { source: 'New Scientist', url: 'https://www.newscientist.com/feed/home' },
+        { source: 'LiveScience',   url: 'https://www.livescience.com/feeds/all' },
+        { source: 'Space.com',     url: 'https://www.space.com/feeds/all' },
+        { source: 'Phys.org',      url: 'https://phys.org/rss-feed/' },
       ]},
     ],
   };
@@ -101,7 +120,21 @@ function buildConfig(env) {
 
 /* ---------- 工具 ---------- */
 const stripCDATA = (s) => (typeof s === 'string' ? s : '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-const stripTags = (s) => stripCDATA(s).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+const decodeEntities = (s) => (typeof s === 'string' ? s : '')
+  .replace(/&lt;/gi, '<')
+  .replace(/&gt;/gi, '>')
+  .replace(/&quot;/gi, '"')
+  .replace(/&#39;|&apos;/gi, "'")
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/&mdash;/gi, '—')
+  .replace(/&ndash;/gi, '–')
+  .replace(/&hellip;/gi, '…')
+  .replace(/&ldquo;|&rdquo;/gi, '"')
+  .replace(/&lsquo;|&rsquo;/gi, "'")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&amp;/gi, '&');
+const stripTags = (s) => decodeEntities(stripCDATA(s)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const sanitize = (h) => (typeof h === 'string' ? h : '')
   .replace(/<(script|style|iframe|object|embed|form|svg|math|template|noscript|frame|frameset|applet)\b[\s\S]*?<\/\1>/gi, '')
   .replace(/<(script|style|iframe|object|embed|form|svg|math|template|noscript|frame|frameset|applet|link|meta|base|input|button|textarea|select|option|source|track|canvas|video|audio)\b[^>]*\/?>/gi, '')
@@ -185,6 +218,8 @@ function normalizeHot(items) {
     it.hot = range > 0 ? Math.round(((it.hot - min) / range) * 100) : (max > 0 ? 100 : 0);
   }
 }
+// 同一来源连续出现时降权，避免 IT之家/MarketWatch 这类高频源刷满首屏。
+const SOURCE_PENALTY = 6;
 
 function tag(block, name) {
   const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i').exec(block);
@@ -208,18 +243,18 @@ function parseRss(xml, source) {
     const title = stripTags(tag(b, 'title'));
     let link = stripTags(tag(b, 'link'));
     if (!link) { const m = /<link[^>]+href=["']([^"']+)["']/i.exec(b); if (m) link = m[1]; }
-    const full = tag(b, 'content:encoded') || tag(b, 'content') || tag(b, 'description') || tag(b, 'summary');
+    const full = decodeEntities(stripCDATA(tag(b, 'content:encoded') || tag(b, 'content') || tag(b, 'description') || tag(b, 'summary')));
     const date = stripTags(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
     const ts = toTs(date);
     const img = extractImage(b, full);
     const item = {
       title, link,
       desc: stripTags(full).slice(0, 120),
-      content: sanitize(stripCDATA(full)),
+      content: sanitize(full),
       source,
       date,
       publishedAt: ts ? new Date(ts).toISOString() : '',
-      hot: recencyScore(ts),
+      hot: recencyScore(ts) + (img ? 8 : 0),
       layout: img ? 'image' : 'text',
     };
     if (img) item.img = img;
@@ -295,6 +330,16 @@ async function aggregate(cat, cfg, limit = 0) {
     }
     if (dup) continue;
     seenTitle.add(tk); items.push(it);
+  }
+  items.sort((a, b) =>
+    (b.hot - a.hot) ||
+    (b.publishedAt || '').localeCompare(a.publishedAt || '') ||
+    a.title.localeCompare(b.title));
+  const seenSource = new Map();
+  for (const it of items) {
+    const n = seenSource.get(it.source) || 0;
+    if (n) it.hot = Math.max(0, it.hot - n * SOURCE_PENALTY);
+    seenSource.set(it.source, n + 1);
   }
   items.sort((a, b) =>
     (b.hot - a.hot) ||
