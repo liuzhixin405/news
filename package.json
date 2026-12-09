@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "deploy": "wrangler deploy",
+    "deploy:frontend": "wrangler pages deploy frontend --project-name=test --branch=master",
     "dev": "wrangler dev"
   },
   "devDependencies": {
