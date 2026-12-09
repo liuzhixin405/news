@@ -2,9 +2,9 @@
   "name": "news-hub-worker",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "deploy:frontend": "wrangler pages deploy frontend --project-name=test --branch=master",
-    "dev": "wrangler dev"
+    "deploy": "npx wrangler deploy",
+    "deploy:frontend": "npx wrangler pages deploy frontend --project-name=test --branch=master",
+    "dev": "npx wrangler dev"
   },
   "devDependencies": {
     "wrangler": "^4"
