@@ -1,2 +1,3 @@
 .cove/
 node_modules/
+.wrangler/

@@ -228,7 +228,7 @@
  *  例如： "https://api.eiza.net"  或  "http://1.2.3.4:8080"
  *  （末尾不要带斜杠）
  * ======================================================================= */
-const API_BASE = "https://news.liuxing77dt.workers.dev";   // 本机测试用这个；部署到云上后改成你的后端 https 地址
+const API_BASE = "https://news.liuxing77dt.workers.dev";   // 线上 Worker 地址；换后端时改这里
 
 const state = { cats:[], cat:"", items:[], query:"", cache:{}, meta:{}, carTimer:null };
 const $ = s => document.querySelector(s);
