@@ -103,11 +103,11 @@ function buildConfig(env) {
 const stripCDATA = (s) => (typeof s === 'string' ? s : '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
 const stripTags = (s) => stripCDATA(s).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 const sanitize = (h) => (typeof h === 'string' ? h : '')
-  .replace(/<script[\s\S]*?<\/script>/gi, '')
-  .replace(/<style[\s\S]*?<\/style>/gi, '')
-  .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-  .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
-  .replace(/\son\w+\s*=\s*'[^']*'/gi, '');
+  .replace(/<(script|style|iframe|object|embed|form|svg|math|template|noscript|frame|frameset|applet)\b[\s\S]*?<\/\1>/gi, '')
+  .replace(/<(script|style|iframe|object|embed|form|svg|math|template|noscript|frame|frameset|applet|link|meta|base|input|button|textarea|select|option|source|track|canvas|video|audio)\b[^>]*\/?>/gi, '')
+  .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+  .replace(/\s(?:href|src|srcdoc)\s*=\s*(?:"\s*(?:javascript|data|vbscript)\s*:[^"]*"|'\s*(?:javascript|data|vbscript)\s*:[^']*'|(?:javascript|data|vbscript)\s*:[^\s>]+)/gi, '')
+  .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 const toTs = (d) => {
   if (!d) return 0;
   const s = String(d).trim();

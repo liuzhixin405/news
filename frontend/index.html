@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寰球快讯 · 全网热点聚合</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#1a1d24; --card-hover:#20242d; --text:#e8eaed;
+    --muted:#9aa0a6; --line:#2a2e37; --accent:#ff5b5b; --accent-soft:rgba(255,91,91,.15);
+    --radius:14px; --shadow:0 4px 20px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#f4f5f7; --card:#ffffff; --card-hover:#f0f2f5; --text:#1a1d24;
+    --muted:#5f6368; --line:#e3e6ea; --accent:#e11d48; --accent-soft:rgba(225,29,72,.1);
+    --shadow:0 2px 14px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;transition:background .3s,color .3s}
+  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+  .logo span{color:var(--accent)}
+  .search{flex:1;min-width:180px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;gap:8px}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px}
+  .search svg{width:16px;height:16px;fill:var(--muted);flex-shrink:0}
+  .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .icon-btn:hover{background:var(--card-hover)}
+  nav{max-width:1100px;margin:0 auto;padding:0 20px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .status{text-align:center;color:var(--muted);padding:40px 0;font-size:15px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;animation:fade .35s ease both}
+  .item:hover{transform:translateY(-2px);background:var(--card-hover);box-shadow:var(--shadow)}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+  .rank{flex-shrink:0;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:var(--line);color:var(--muted)}
+  .item:nth-child(-n+3) .rank{background:var(--accent);color:#fff}
+  .thumb{flex-shrink:0;width:112px;height:70px;object-fit:cover;border-radius:10px;background:var(--line)}
+  .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .title{font-size:15.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .detail{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:2px}
+  .badge{background:var(--accent-soft);color:var(--accent);padding:2px 9px;border-radius:6px;font-weight:700}
+  .hot{color:#ff8c42;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:24px;border-top:1px solid var(--line);line-height:1.9}
+  .spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .retry{margin-top:14px;padding:8px 20px;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;font-size:14px}
+  .retry:hover{background:var(--accent);color:#fff}
+  /* ===== 门户网格布局 ===== */
+  .layout{--rd:var(--accent);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start}
+  @media(max-width:860px){
+    .layout{grid-template-columns:1fr}
+    .layout>*{min-width:0}
+    /* 手机端把实时热榜提到最前，并压成两列紧凑榜，避免被大量无图新闻埋住 */
+    .layout .aside{position:static;order:-1;margin-bottom:14px;padding:12px 14px;min-width:0}
+    .layout .aside h3{font-size:14px;margin-bottom:8px}
+    .aside .rank-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+    .aside .rk{padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);align-items:flex-start;min-width:0}
+    .aside .rk:last-child{border:1px solid var(--line)}
+    .aside .rk-n{width:18px;font-size:13px;line-height:1.45}
+    .aside .rk-t{font-size:12.5px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+  }
+  /* 轮播 Banner */
+  .carousel{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:18px}
+  .slides{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+  .slide{position:relative;min-width:100%;height:366px;display:flex;align-items:flex-end;cursor:pointer;overflow:hidden}
+  .slide:hover .cover-bg{transform:scale(1.05)}
+  .slide h2{color:#fff;font-size:26px;line-height:1.32;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.75);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;border:none;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(4px);opacity:0;transition:opacity .25s}
+  .carousel:hover .cbtn{opacity:1}
+  .cbtn.prev{left:14px}.cbtn.next{right:14px}
+  .cbtn:hover{background:rgba(0,0,0,.7)}
+  .dots{position:absolute;bottom:18px;right:22px;z-index:3;display:flex;gap:7px}
+  .dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.45);cursor:pointer;transition:.25s}
+  .dot.on{background:#fff;width:22px}
+  .cover-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s ease}
+  .cover-bg.noimg{background:linear-gradient(135deg,var(--rd),#111319 130%)}
+  .cover-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.15) 62%,rgba(0,0,0,.05))}
+  .hc-txt{position:relative;z-index:2;padding:24px 26px;width:100%}
+  .hc-txt .meta{margin-bottom:10px}
+  .hero-card{position:relative;min-height:340px;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;border:1px solid var(--line);margin-bottom:18px;animation:fade .4s ease both}
+  .hero-card:hover .cover-bg{transform:scale(1.06)}
+  .hero-card h2{color:#fff;font-size:27px;line-height:1.3;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.7);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+  @media(max-width:520px){.sub-grid{grid-template-columns:1fr}}
+  .mcard{position:relative;min-height:180px;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;border:1px solid var(--line);animation:fade .4s ease both}
+  .mcard:hover .cover-bg{transform:scale(1.06)}
+  .mcard h3{color:#fff;font-size:17px;line-height:1.4;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.7);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .ncard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s;animation:fade .4s ease both}
+  .ncard:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .nthumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
+  .nthumb.ph{display:flex;align-items:center;justify-content:center;font-size:30px;opacity:.35;background:linear-gradient(135deg,var(--accent-soft),var(--card))}
+  .nc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .ncard h4{font-size:15px;line-height:1.5;font-weight:600;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+  /* 无图条目：紧凑文字卡，不再塞占位图，手机端能少滚很多 */
+  .ncard.text-card{flex-direction:row;border-left:3px solid var(--rd)}
+  .text-card .nc-body{padding:11px 13px;gap:6px;justify-content:space-between}
+  .text-card h4{font-size:14.5px;-webkit-line-clamp:2;flex:0}
+  .text-card .meta{margin-top:auto;font-size:11.5px}
+  .aside{position:sticky;top:104px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  @media(max-width:860px){.aside{position:static}}
+  .aside h3{font-size:15px;font-weight:700;margin:0 0 4px}
+  .rank-list{display:flex;flex-direction:column}
+  .rk{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:baseline}
+  .rk:last-child{border:none}
+  .rk:hover .rk-t{color:var(--rd)}
+  .rk-n{flex-shrink:0;width:20px;text-align:center;font-weight:800;font-size:15px;color:var(--muted);font-style:italic}
+  .rk-n.top{color:var(--rd)}
+  .rk-t{font-size:13.5px;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .15s}
+
+  /* ===== 杂志风阅读器 ===== */
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(8,10,14,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+  .overlay.show{display:flex}
+  .reader{--rd:var(--accent);position:relative;background:var(--bg);border:1px solid var(--line);border-radius:20px;max-width:760px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+  .rd-progress{position:sticky;top:0;height:3px;z-index:6}
+  .rd-progress>span{display:block;height:100%;width:0;background:var(--rd);box-shadow:0 0 10px var(--rd)}
+  .close{position:absolute;top:14px;right:14px;z-index:7;width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;font-size:17px;color:#fff;background:rgba(0,0,0,.42);backdrop-filter:blur(6px);transition:.25s}
+  .close:hover{background:rgba(0,0,0,.7);transform:rotate(90deg)}
+  /* Hero 头部（有图/无图统一结构，避免重叠）*/
+  .hero{position:relative;min-height:236px;margin-top:-3px;display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(135deg,var(--rd),#101218 130%)}
+  .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .hero .veil{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,var(--bg) 1%,rgba(0,0,0,.5) 42%,rgba(0,0,0,.1) 100%)}
+  .hero .htext{position:relative;z-index:2;padding:24px 34px;width:100%}
+  .hero h1{color:#fff;font-size:27px;line-height:1.32;font-weight:800;text-shadow:0 2px 22px rgba(0,0,0,.7);margin:12px 0 0}
+  .tagline{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:1px;color:#fff;background:var(--rd);padding:4px 12px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+  .rd-inner{padding:22px 34px 0}
+  .reader-meta{font-size:13px;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .pill.hot{color:#ff8c42;border-color:rgba(255,140,66,.4)}
+  .pill.rank{color:var(--rd);border-color:var(--rd)}
+  .article{padding:20px 34px 4px;font-size:17px;line-height:1.9;color:var(--text);word-break:break-word}
+  .article>p:first-of-type::first-letter{font-size:3.1em;font-weight:800;float:left;line-height:.86;padding:8px 12px 0 0;color:var(--rd)}
+  .article p{margin:16px 0}
+  .article img{max-width:100%;height:auto;border-radius:12px;margin:16px 0;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+  .article h2,.article h3{margin:26px 0 12px;font-weight:800;position:relative;padding-left:14px}
+  .article h2::before,.article h3::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:3px;background:var(--rd)}
+  .article a{color:var(--rd);text-decoration:underline;text-underline-offset:3px}
+  .article blockquote{border-left:4px solid var(--rd);margin:18px 0;padding:10px 18px;color:var(--muted);background:var(--card);border-radius:0 10px 10px 0;font-style:italic}
+  .article code{background:var(--card);padding:2px 6px;border-radius:5px;font-size:.9em}
+  .article pre{background:#0b0d12;color:#e6e6e6;padding:16px;border-radius:12px;overflow:auto;font-size:14px;border:1px solid var(--line)}
+  .article pre code{background:none;padding:0}
+  .rd-foot{margin:26px 34px 0;padding:22px 0 30px;border-top:1px dashed var(--line);text-align:center}
+  .origin{display:inline-flex;align-items:center;gap:7px;padding:11px 26px;border-radius:12px;background:var(--rd);color:#fff;text-decoration:none;font-size:14.5px;font-weight:700;box-shadow:0 8px 22px -8px var(--rd);transition:.2s}
+  .origin:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .rd-brand{margin-top:16px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+  /* 无正文 → 话题卡 */
+  .topic{margin:20px 34px 4px;padding:38px 26px;text-align:center;border-radius:20px;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 50% -10%,var(--rd) -55%,transparent 60%),var(--card);border:1px solid var(--line)}
+  .topic .flame{font-size:54px;line-height:1;filter:drop-shadow(0 8px 18px rgba(255,91,91,.5));animation:flick 1.7s ease-in-out infinite}
+  @keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.09) rotate(3deg)}}
+  .topic .lvl{font-size:12px;color:var(--muted);margin:16px 0 2px;letter-spacing:3px}
+  .topic .num{font-size:40px;font-weight:900;background:linear-gradient(90deg,#ffb347,#ff5b5b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .heatbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:22px auto 8px;max-width:360px}
+  .heatbar>span{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff5b5b);border-radius:99px;box-shadow:0 0 12px rgba(255,91,91,.6);animation:grow 1s ease}
+  @keyframes grow{from{width:0}}
+  .topic .rankline{color:var(--muted);font-size:13px;margin-top:12px}
+  .topic .rankline b{color:var(--rd);font-size:17px}
+  .topic .summary{color:var(--text);font-size:15px;line-height:1.85;margin:22px auto 0;max-width:520px;text-align:left;padding-top:20px;border-top:1px solid var(--line)}
+  .reader .spinner{margin:60px auto}
+  .rd-loadtext{text-align:center;color:var(--muted);padding-bottom:34px}
+  @media(max-width:560px){.hero{min-height:200px}.hero h1{font-size:22px}.article{font-size:16px;padding:18px 20px 4px}.rd-inner{padding:18px 20px 0}.topic,.rd-foot{margin-left:20px;margin-right:20px}}
+  /* ===== 移动端适配 ===== */
+  @media(max-width:640px){
+    .bar{padding:11px 14px;gap:10px}
+    .logo{font-size:19px}
+    .search{order:3;flex-basis:100%;min-width:0}
+    nav{padding:0 14px 10px;gap:6px}
+    .tab{padding:7px 14px;font-size:13px}
+    main{padding:16px 14px 50px}
+    .slide{height:210px}
+    .slide h2{font-size:19px;-webkit-line-clamp:3}
+    .hc-txt{padding:16px 18px}
+    .cbtn{opacity:1;width:34px;height:34px;font-size:18px}
+    .card-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+    .ncard h4{font-size:14px;-webkit-line-clamp:3}
+    .text-card h4{-webkit-line-clamp:2}
+    .nc-body{padding:10px 12px 12px;gap:8px}
+    .overlay{padding:0}
+    .reader{border-radius:0;min-height:100vh}
+    .hero{height:200px}
+    .close{top:12px;right:12px}
+  }
+  @media(hover:none){.cbtn{opacity:1}}
+</style>
+</head>
+<body data-theme="dark">
+<header>
+  <div class="bar">
+    <div class="logo">寰球<span>快讯</span></div>
+    <label class="search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="search" type="text" placeholder="搜索热点标题、来源…" autocomplete="off">
+    </label>
+    <button class="icon-btn" id="theme" title="切换主题">🌙</button>
+    <button class="icon-btn" id="refresh" title="刷新">↻</button>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+
+<main>
+  <div id="sub" class="sub"></div>
+  <div id="status" class="status"></div>
+  <div id="list" class="list"></div>
+</main>
+
+<footer>
+  寰球快讯 · 全网热点聚合 · 数据由后端服务综合多平台去重排序 · 点击条目站内阅读
+</footer>
+
+<div id="overlay" class="overlay">
+  <div class="reader" id="reader" onclick="event.stopPropagation()">
+    <div class="rd-progress"><span id="rd-bar"></span></div>
+    <button class="close" id="rd-close" title="关闭">✕</button>
+    <div id="rd-body"></div>
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+ *  ⚙️  唯一需要修改的地方：把 API_BASE 改成你部署在国内云的后端地址
+ *  例如： "https://api.eiza.net"  或  "http://1.2.3.4:8080"
+ *  （末尾不要带斜杠）
+ * ======================================================================= */
+const API_BASE = "https://news.liuxing77dt.workers.dev";   // 本机测试用这个；部署到云上后改成你的后端 https 地址
+
+const state = { cats:[], cat:"", items:[], query:"", cache:{}, meta:{}, carTimer:null };
+const $ = s => document.querySelector(s);
+
+async function api(path){
+  const ctrl = new AbortController();
+  const id = setTimeout(()=>ctrl.abort(), 15000);
+  try{
+    const r = await fetch(`${API_BASE}${path}`, { signal: ctrl.signal });
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return await r.json();
+  } finally { clearTimeout(id); }
+}
+
+async function loadCategory(id, force){
+  state.cat = id;
+  if(state.cache[id] && !force){ apply(state.cache[id]); return; }
+  showStatus(`<div class="spinner"></div>正在加载「${nameOf(id)}」全网热点…`);
+  try{
+    const data = await api(`/api/news?cat=${encodeURIComponent(id)}${force?"&force=1":""}`);
+    state.cache[id] = data;
+    if(state.cat===id) apply(data);
+  }catch(e){
+    showStatus(`加载失败：${esc(e.message)}。<br>
+      请确认后端地址 <code>${esc(API_BASE)}</code> 已正确配置且可访问。
+      <br><button class="retry" onclick="loadCategory(state.cat,true)">重新加载</button>`);
+    $("#list").innerHTML="";
+  }
+}
+
+function apply(data){
+  state.items = data.items || [];
+  state.meta = data;
+  render();
+}
+function nameOf(id){ const c = state.cats.find(c=>c.id===id); return c?c.name:id; }
+function fmtHot(n){ if(n>=10000) return (n/10000>=100?Math.round(n/10000):(n/10000).toFixed(1))+" 万热度"; if(n>0) return Math.round(n)+" 热度"; return ""; }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function safeUrl(u){
+  if(!u) return "";
+  try{
+    const x = new URL(String(u), location.href);
+    return (x.protocol === "http:" || x.protocol === "https:") ? x.href : "";
+  }catch(e){ return ""; }
+}
+const ALLOWED_TAGS = new Set(["P","BR","STRONG","B","EM","I","U","S","DEL","INS","BLOCKQUOTE","H2","H3","H4","H5","H6","UL","OL","LI","A","IMG","FIGURE","FIGCAPTION","PRE","CODE","SPAN","DIV","TABLE","THEAD","TBODY","TFOOT","TR","TH","TD","HR","SMALL","SUB","SUP"]);
+const DROP_TAGS = new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","BUTTON","TEXTAREA","SELECT","OPTION","LINK","META","BASE","SVG","MATH","VIDEO","AUDIO","SOURCE","TRACK","CANVAS","NOSCRIPT","TEMPLATE","FRAME","FRAMESET","APPLET","PLAINTEXT","XMP"]);
+const ALLOWED_ATTRS = {
+  A: new Set(["href","title"]),
+  IMG: new Set(["src","alt","title","width","height"]),
+  TD: new Set(["colspan","rowspan"]),
+  TH: new Set(["colspan","rowspan"])
+};
+/* 第三方正文必须走白名单，不能直接 innerHTML：防 onerror=、javascript: 等 XSS */
+function sanitizeHTML(html){
+  const doc = new DOMParser().parseFromString(String(html||""), "text/html");
+  function unwrap(node){
+    const children = Array.from(node.childNodes);
+    node.replaceWith(...children);
+    for(const child of children){
+      if(child.nodeType === 1) walkNode(child);
+    }
+  }
+  function walkNode(node){
+    const tag = node.tagName;
+    if(DROP_TAGS.has(tag)){ node.remove(); return; }
+    if(!ALLOWED_TAGS.has(tag)){ unwrap(node); return; }
+    const allowed = ALLOWED_ATTRS[tag] || new Set();
+    for(const attr of Array.from(node.attributes)){
+      const name = attr.name.toLowerCase();
+      if(!allowed.has(name) || name.startsWith("on")){ node.removeAttribute(attr.name); continue; }
+      if((name === "href" || name === "src") && !safeUrl(attr.value)) node.removeAttribute(attr.name);
+    }
+    if(tag === "A"){
+      if(!node.getAttribute("href")){ unwrap(node); return; }
+      node.setAttribute("target","_blank");
+      node.setAttribute("rel","noopener noreferrer");
+    }
+    if(tag === "IMG"){
+      if(!node.getAttribute("src")){ node.remove(); return; }
+      node.setAttribute("referrerpolicy","no-referrer");
+      node.setAttribute("loading","lazy");
+    }
+    for(const child of Array.from(node.children)) walkNode(child);
+  }
+  for(const child of Array.from(doc.body.children)) walkNode(child);
+  return doc.body.innerHTML;
+}
+function showStatus(html){ $("#status").innerHTML = html; }
+
+function render(){
+  const q = state.query.toLowerCase();
+  let list = state.items;
+  if(q) list = list.filter(i=>(i.title+i.source+(i.desc||"")).toLowerCase().includes(q));
+
+  const t = state.meta.updated ? new Date(state.meta.updated).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}) : "";
+  $("#sub").innerHTML = state.items.length
+    ? `综合 ${(state.meta.sources||[]).length} 个来源 · 共 ${state.items.length} 条 · 更新于 ${esc(t)}　<span style="opacity:.7">${(state.meta.sources||[]).map(esc).join(" / ")}</span>`
+    : "";
+
+  if(!list.length){
+    showStatus(state.items.length ? "没有匹配的热点，换个关键词试试。" : "该分类暂无内容。");
+    $("#list").innerHTML=""; return;
+  }
+  showStatus("");
+  state.view = list;
+  const acc = (typeof CAT_ACCENT!=="undefined" && CAT_ACCENT[state.cat]) || "#ff5b5b";
+
+  const cn   = Math.min(5, list.length);
+  const feat = list.slice(0, cn);
+  const rest = list.slice(cn);
+  const top  = list.slice(0, 10);
+
+  const carHtml  = feat.length ? carousel(feat) : "";
+  const gridHtml = rest.length ? `<div class="card-grid">${rest.map((it,k)=>nCard(it,k+cn)).join("")}</div>` : "";
+  const asideHtml = `<aside class="aside"><h3>🔥 实时热榜</h3><div class="rank-list">${top.map((it,k)=>rankRow(it,k)).join("")}</div></aside>`;
+
+  $("#list").innerHTML =
+    `<div class="layout" style="--rd:${acc}"><div>${carHtml}${gridHtml}</div>${asideHtml}</div>`;
+  initCarousel(feat.length);
+}
+
+/* 焦点图轮播 */
+function carousel(items){
+  const slides = items.map((it,k)=>{
+    const src = safeUrl(it.img);
+    return `
+    <div class="slide" onclick="openReader(${k})">
+      <div class="cover-bg${src?"":" noimg"}" ${src?`style="background-image:url('${esc(src)}')"`:""}></div>
+      <div class="cover-grad"></div>
+      <div class="hc-txt">
+        <div class="meta"><span class="tagline">${esc(it.source||"")}</span>${it.hot?`<span class="hot">🔥 ${esc(fmtHot(it.hot))}</span>`:""}</div>
+        <h2>${esc(it.title)}</h2>
+      </div>
+    </div>`;
+  }).join("");
+  const dots = items.map((_,k)=>`<span class="dot${k===0?" on":""}" data-i="${k}"></span>`).join("");
+  return `<div class="carousel" id="carousel">
+    <div class="slides" id="slides">${slides}</div>
+    <button class="cbtn prev" aria-label="上一条">‹</button>
+    <button class="cbtn next" aria-label="下一条">›</button>
+    <div class="dots">${dots}</div>
+  </div>`;
+}
+function initCarousel(n){
+  if(state.carTimer) clearInterval(state.carTimer);
+  const car = $("#carousel"), track = $("#slides");
+  if(!car || !track || n<=1) return;
+  let cur = 0;
+  const go = i => {
+    cur = (i+n)%n;
+    track.style.transform = `translateX(-${cur*100}%)`;
+    car.querySelectorAll(".dot").forEach((d,k)=>d.classList.toggle("on",k===cur));
+  };
+  const reset = () => { if(state.carTimer) clearInterval(state.carTimer); state.carTimer = setInterval(()=>go(cur+1), 4500); };
+  car.querySelector(".prev").onclick = e=>{ e.stopPropagation(); go(cur-1); reset(); };
+  car.querySelector(".next").onclick = e=>{ e.stopPropagation(); go(cur+1); reset(); };
+  car.querySelectorAll(".dot").forEach(d=> d.onclick = e=>{ e.stopPropagation(); go(+d.dataset.i); reset(); });
+  // 触摸滑动（移动端）
+  let sx=0;
+  track.addEventListener("touchstart", e=>{ sx=e.touches[0].clientX; }, {passive:true});
+  track.addEventListener("touchend", e=>{ const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40){ go(dx<0?cur+1:cur-1); reset(); } }, {passive:true});
+  reset();
+}
+/* 普通卡：有图走图文卡，无图走紧凑文字卡（不再显示占位图） */
+function nCard(it, idx){
+  const img = safeUrl(it.img);
+  if(it.layout === "text" || !img){
+    return `<article class="ncard text-card" onclick="openReader(${idx})">
+      <div class="nc-body">
+        <h4>${esc(it.title)}</h4>
+        <div class="meta"><span class="badge">${esc(it.source||"")}</span>${it.hot?`<span class="hot">🔥 ${esc(fmtHot(it.hot))}</span>`:""}</div>
+      </div></article>`;
+  }
+  return `<article class="ncard" onclick="openReader(${idx})">
+    <img class="nthumb" src="${esc(img)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;nthumb ph&quot;>📰</div>'">
+    <div class="nc-body">
+      <h4>${esc(it.title)}</h4>
+      <div class="meta"><span class="badge">${esc(it.source||"")}</span>${it.hot?`<span class="hot">🔥 ${esc(fmtHot(it.hot))}</span>`:""}</div>
+    </div></article>`;
+}
+/* 侧栏热榜行 */
+function rankRow(it, k){
+  return `<div class="rk" onclick="openReader(${k})">
+    <span class="rk-n${k<3?" top":""}">${k+1}</span>
+    <span class="rk-t">${esc(it.title)}</span>
+  </div>`;
+}
+
+function initTabs(){
+  $("#tabs").innerHTML = state.cats.map((c,i)=>
+    `<button class="tab${i===0?' active':''}" data-id="${c.id}">${esc(c.name)}</button>`).join("");
+  $("#tabs").addEventListener("click", e=>{
+    const b = e.target.closest(".tab"); if(!b) return;
+    state.query=""; $("#search").value="";
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t===b));
+    loadCategory(b.dataset.id);
+  });
+}
+
+/* ===== 站内阅读弹层（杂志风）===== */
+const CAT_ACCENT = { dev:"#10b981", tech:"#3b82f6", news:"#f59e0b", hot:"#ff5b5b", all:"#ff5b5b", social:"#ec4899", zhihu:"#6366f1" };
+function closeReader(){ $("#overlay").classList.remove("show"); document.body.style.overflow=""; $("#overlay").onscroll=null; }
+function heatLevel(hot){
+  const n = Number(hot) || 0;
+  if(n>=90) return {lvl:"沸腾",pct:100};
+  if(n>=70) return {lvl:"爆",pct:84};
+  if(n>=40) return {lvl:"热",pct:62};
+  if(n>0)   return {lvl:"热",pct:40};
+  return {lvl:"新",pct:24};
+}
+function fmtDate(d){ try{ return new Date(d).toLocaleString("zh-CN",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+
+function heroHTML(it){
+  const tag = `<span class="tagline">🔥 ${esc(it.source||"热点")}</span>`;
+  const src = safeUrl(it.img);
+  const img = src
+    ? `<img class="hero-img" src="${esc(src)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+    : "";
+  return `<div class="hero">${img}<div class="veil"></div><div class="htext">${tag}<h1>${esc(it.title)}</h1></div></div>`;
+}
+function metaRow(it, rank, extra){
+  return `<div class="reader-meta">
+    ${rank?`<span class="pill rank">榜单 No.${rank}</span>`:""}
+    ${it.hot?`<span class="pill hot">🔥 ${esc(fmtHot(it.hot))}</span>`:""}
+    ${extra?`<span class="pill">${esc(extra)}</span>`:""}
+    ${it.date?`<span class="pill">🕒 ${esc(fmtDate(it.date))}</span>`:""}
+  </div>`;
+}
+function attachProgress(){
+  const ov=$("#overlay"), bar=$("#rd-bar");
+  ov.scrollTop=0; bar.style.width="0%";
+  ov.onscroll=()=>{ const h=ov.scrollHeight-ov.clientHeight; bar.style.width=(h>0?Math.min(100,ov.scrollTop/h*100):0)+"%"; };
+}
+/* 富文本文章 */
+function renderArticle(it, rank, bodyHTML, coverImg){
+  const safeBody = sanitizeHTML(bodyHTML);
+  const readMin = Math.max(1, Math.round(safeBody.replace(/<[^>]+>/g,"").length/400));
+  const link = safeUrl(it.link);
+  const origin = link ? `<a class="origin" href="${esc(link)}" target="_blank" rel="noopener">阅读原文 ↗</a>` : "";
+  $("#rd-body").innerHTML =
+    heroHTML({ ...it, img: coverImg || it.img }) +
+    `<div class="rd-inner">${metaRow(it, rank, "阅读约 "+readMin+" 分钟")}</div>` +
+    `<div class="article">${safeBody}</div>` +
+    `<div class="rd-foot">${origin}<div class="rd-brand">— 寰球快讯 · 内容来自 ${esc(it.source||"")} —</div></div>`;
+  attachProgress();
+}
+/* 无正文 → 话题卡 */
+function renderTopic(it, rank){
+  const { lvl, pct } = heatLevel(it.hot);
+  const link = safeUrl(it.link);
+  const cta = link ? `<a class="origin" href="${esc(link)}" target="_blank" rel="noopener">在「${esc(it.source||"来源")}」查看讨论 ↗</a>` : "";
+  $("#rd-body").innerHTML =
+    heroHTML(it) +
+    `<div class="rd-inner">${metaRow(it, rank, "实时话题")}</div>` +
+    `<div class="topic">
+      <div class="flame">🔥</div>
+      <div class="lvl">当 前 热 度</div>
+      <div class="num">${it.hot?esc(fmtHot(it.hot)):esc(lvl+" · 上榜")}</div>
+      <div class="heatbar"><span style="width:${pct}%"></span></div>
+      <div class="rankline">${rank?`「${esc(it.source||"")}」热榜第 <b>${rank}</b> 位`:esc(it.source||"")}</div>
+      ${it.desc?`<div class="summary">${esc(it.desc)}</div>`:""}
+    </div>
+    <div class="rd-foot">${cta}<div class="rd-brand">— 寰球快讯 · 聚合自 ${esc(it.source||"")} —</div></div>`;
+  attachProgress();
+}
+function openReader(idx){
+  const it = (state.view||state.items)[idx];
+  if(!it) return;
+  const rank = idx + 1;
+  $("#reader").style.setProperty("--rd", CAT_ACCENT[state.cat] || "#ff5b5b");
+  $("#overlay").classList.add("show");
+  $("#overlay").scrollTop = 0;
+  document.body.style.overflow="hidden";
+
+  // 1) RSS 已带全文
+  if(it.content && it.content.length > 40){ renderArticle(it, rank, it.content, it.img); return; }
+  // 2) 请求后端提取正文
+  $("#rd-body").innerHTML = heroHTML(it) +
+    `<div class="rd-inner">${metaRow(it, rank)}</div>` +
+    `<div class="spinner"></div><div class="rd-loadtext">正在抓取正文…</div>`;
+  api(`/api/article?url=${encodeURIComponent(it.link||"")}`).then(art=>{
+    if(!art.content || art.content.length < 40){ renderTopic(it, rank); return; }
+    renderArticle(it, rank, art.content, art.image || it.img);
+  }).catch(()=> renderTopic(it, rank));
+}
+$("#rd-close").addEventListener("click", closeReader);
+$("#overlay").addEventListener("click", closeReader);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeReader(); });
+
+$("#search").addEventListener("input", e=>{ state.query = e.target.value; render(); });
+$("#refresh").addEventListener("click", ()=>loadCategory(state.cat, true));
+$("#theme").addEventListener("click", ()=>{
+  const b=document.body, dark=b.getAttribute("data-theme")==="dark";
+  b.setAttribute("data-theme", dark?"light":"dark");
+  $("#theme").textContent = dark?"☀️":"🌙";
+});
+
+/* 启动：先取分类，再加载第一类 */
+(async function(){
+  try{
+    state.cats = await api("/api/categories");
+    if(!state.cats.length) throw new Error("分类为空");
+    initTabs();
+    loadCategory(state.cats[0].id);
+  }catch(e){
+    showStatus(`无法连接后端 <code>${esc(API_BASE)}</code>：${esc(e.message)}。<br>请检查 API_BASE 配置与后端服务状态。`);
+  }
+})();
+</script>
+</body>
+</html>
