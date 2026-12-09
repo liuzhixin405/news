@@ -92,7 +92,7 @@
   .mcard{position:relative;min-height:180px;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;border:1px solid var(--line);animation:fade .4s ease both}
   .mcard:hover .cover-bg{transform:scale(1.06)}
   .mcard h3{color:#fff;font-size:17px;line-height:1.4;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.7);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
   .ncard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s;animation:fade .4s ease both}
   .ncard:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
   .nthumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
@@ -102,7 +102,7 @@
   /* 无图条目：紧凑文字卡，不再塞占位图，手机端能少滚很多 */
   .ncard.text-card{flex-direction:row;border-left:3px solid var(--rd)}
   .text-card .nc-body{padding:11px 13px;gap:6px;justify-content:space-between}
-  .text-card h4{font-size:14.5px;-webkit-line-clamp:2;flex:0}
+  .text-card h4{font-size:14.5px;-webkit-line-clamp:2;flex:0 0 auto;min-height:0}
   .text-card .meta{margin-top:auto;font-size:11.5px}
   .aside{position:sticky;top:104px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
   @media(max-width:860px){.aside{position:static}}
