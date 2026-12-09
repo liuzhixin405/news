@@ -91,14 +91,14 @@ function buildConfig(env) {
         { source: 'MarketWatch',url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
         { source: 'FT',       url: 'https://www.ft.com/rss/home' },
       ]},
-      // AI 分类：以国内中文 AI 媒体为主（每个源均已 curl 验证可出条目；RSSHub 的 36氪/掘金/机器之心 路由实测 403，故不采用）
+      // AI 分类：以国内中文 AI 媒体为主（每个源均已 curl 验证可出条目）。
+      // 未收录：RSSHub 的 36氪/掘金/机器之心 路由实测 403；极客公园 RSS 实测 11–19s，会拖慢整个分类。
       { id: 'ai', name: 'AI', sixty: [], rss: [
         { source: '量子位',    url: 'https://www.qbitai.com/feed' },
         { source: '新智元',    url: 'https://aiera.com.cn/feed/' },
         { source: '智东西',    url: 'https://www.zhidx.com/rss' },
         { source: '雷峰网',    url: 'https://www.leiphone.com/feed' },
         { source: '雷科技',    url: 'https://www.leikeji.com/rss' },
-        { source: '极客公园',  url: 'https://www.geekpark.net/rss' },
         { source: 'InfoQ中文', url: 'https://www.infoq.cn/feed' },
       ]},
       { id: 'gaming', name: '游戏', sixty: [], rss: [
