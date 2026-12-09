@@ -48,6 +48,8 @@
   .badge{background:var(--accent-soft);color:var(--accent);padding:2px 9px;border-radius:6px;font-weight:700}
   .hot{color:#ff8c42;font-weight:600}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:24px;border-top:1px solid var(--line);line-height:1.9}
+  .src-line{margin-top:6px;font-size:11.5px;color:var(--muted);opacity:.72;line-height:1.7;overflow-wrap:anywhere}
+  .src-line:empty{display:none}
   .spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
   @keyframes spin{to{transform:rotate(360deg)}}
   .retry{margin-top:14px;padding:8px 20px;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;font-size:14px}
@@ -211,7 +213,8 @@
 </main>
 
 <footer>
-  寰球快讯 · 全网热点聚合 · 数据由后端服务综合多平台去重排序 · 点击条目站内阅读
+  <div>寰球快讯 · 全网热点聚合 · 数据由后端服务综合多平台去重排序 · 点击条目站内阅读</div>
+  <div id="src" class="src-line"></div>
 </footer>
 
 <div id="overlay" class="overlay">
@@ -325,9 +328,11 @@ function render(){
   if(q) list = list.filter(i=>(i.title+i.source+(i.desc||"")).toLowerCase().includes(q));
 
   const t = state.meta.updated ? new Date(state.meta.updated).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}) : "";
+  const sources = (state.meta.sources || []).map(esc).join(" / ");
   $("#sub").innerHTML = state.items.length
-    ? `综合 ${(state.meta.sources||[]).length} 个来源 · 共 ${state.items.length} 条 · 更新于 ${esc(t)}　<span style="opacity:.7">${(state.meta.sources||[]).map(esc).join(" / ")}</span>`
+    ? `综合 ${(state.meta.sources||[]).length} 个来源 · 共 ${state.items.length} 条 · 更新于 ${esc(t)}`
     : "";
+  $("#src").innerHTML = state.items.length && sources ? `来源：${sources}` : "";
 
   if(!list.length){
     showStatus(state.items.length ? "没有匹配的热点，换个关键词试试。" : "该分类暂无内容。");
