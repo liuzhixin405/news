@@ -31,9 +31,13 @@
   .tab{white-space:nowrap;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
   .tab:hover{color:var(--text)}
   .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-  main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  main{max-width:1100px;margin:0 auto;padding:14px 20px 60px}
+  /* 页脚第一行的统计信息（原顶部 #sub），与「来源」行相邻显示 */
+  .foot-stat{color:var(--muted);font-size:12px;margin:0 0 4px;letter-spacing:.2px;overflow-wrap:anywhere}
+  .foot-stat:empty{display:none}
   .status{text-align:center;color:var(--muted);padding:40px 0;font-size:15px}
+  /* 加载完成/无内容时 #status 是空的，此时不能再占 40px 上下内边距，否则顶部留出大块空白 */
+  .status:empty{display:none}
   .list{display:flex;flex-direction:column;gap:10px}
   .item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;animation:fade .35s ease both}
   .item:hover{transform:translateY(-2px);background:var(--card-hover);box-shadow:var(--shadow)}
@@ -175,7 +179,7 @@
     .search{order:3;flex-basis:100%;min-width:0}
     nav{padding:0 14px 10px;gap:6px}
     .tab{padding:7px 14px;font-size:13px}
-    main{padding:16px 14px 50px}
+    main{padding:11px 14px 50px}
     .slide{height:210px}
     .slide h2{font-size:19px;-webkit-line-clamp:3}
     .hc-txt{padding:16px 18px}
@@ -207,13 +211,13 @@
 </header>
 
 <main>
-  <div id="sub" class="sub"></div>
   <div id="status" class="status"></div>
   <div id="list" class="list"></div>
 </main>
 
 <footer>
   <div>寰球快讯 · 全网热点聚合 · 数据由后端服务综合多平台去重排序 · 点击条目站内阅读</div>
+  <div id="sub" class="foot-stat"></div>
   <div id="src" class="src-line"></div>
 </footer>
 
